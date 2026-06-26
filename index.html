@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធចុះឈ្មោះចូលរៀន - Mini App</title>
+    
+    <!-- Google Fonts សម្រាប់អក្សរខ្មែរ (Battambang) និងអង់គ្លេស (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS (CDN) សម្រាប់រចនាប័ទ្ម (Styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Battambang', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#0a0a0c',
+                        card: '#131316',
+                        primary: '#3b82f6',
+                        primaryGlow: 'rgba(59, 130, 246, 0.5)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js (CDN) សម្រាប់គូរតារាងទិន្នន័យ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Supabase JS Client (CDN) សម្រាប់ភ្ជាប់ទៅកាន់ Database -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        /* បន្ថែមពន្លឺស្រទន់ (Soft Glow) សម្រាប់ FinTech UI */
+        body { background-color: #0a0a0c; color: #e5e7eb; }
+        .glass-card {
+            background: #131316;
+            border: 1px solid #27272a;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            border-radius: 1.25rem;
+        }
+        .input-field {
+            background: #18181b;
+            border: 1px solid #3f3f46;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+            outline: none;
+        }
+        .checkbox-custom {
+            accent-color: #3b82f6;
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 font-sans selection:bg-primary selection:text-white">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- ចំណងជើង -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-2 tracking-wide">
+                ប្រព័ន្ធចុះឈ្មោះចូលរៀន <span class="text-primary">Mini App</span>
+            </h1>
+            <p class="text-gray-400">រៀនភ្ជាប់ Frontend ទៅកាន់ Supabase Database</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- ផ្នែកទី១៖ ទម្រង់ចុះឈ្មោះ (Registration Form) -->
+            <div class="glass-card p-6 md:p-8 relative overflow-hidden">
+                <!-- ពន្លឺ Background តុបតែង -->
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50"></div>
+                
+                <h2 class="text-xl font-bold mb-6 text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    បំពេញព័ត៌មានរបស់អ្នក
+                </h2>
+
+                <form id="registrationForm" class="space-y-5">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">ឈ្មោះសិស្ស (Student Name)</label>
+                        <input type="text" id="name" required class="input-field w-full px-4 py-3 rounded-xl" placeholder="ឧទាហរណ៍៖ សុខ សាន្ត">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">អ៊ីមែល (Email)</label>
+                        <input type="email" id="email" required class="input-field w-full px-4 py-3 rounded-xl" placeholder="sokh@example.com">
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="block text-sm text-gray-400 mb-3">សូមគូសធីក (✓) លើជំនាញដែលអ្នកមាន៖</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#18181b] border border-[#27272a] cursor-pointer hover:border-gray-500 transition">
+                                <input type="checkbox" id="know_computer" class="checkbox-custom">
+                                <span class="text-sm">ចំណេះដឹងកុំព្យូទ័រ</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#18181b] border border-[#27272a] cursor-pointer hover:border-gray-500 transition">
+                                <input type="checkbox" id="know_ai_concept" class="checkbox-custom">
+                                <span class="text-sm">យល់ដឹងពី AI</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#18181b] border border-[#27272a] cursor-pointer hover:border-gray-500 transition">
+                                <input type="checkbox" id="have_github" class="checkbox-custom">
+                                <span class="text-sm">មានគណនី GitHub</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#18181b] border border-[#27272a] cursor-pointer hover:border-gray-500 transition">
+                                <input type="checkbox" id="know_vercel" class="checkbox-custom">
+                                <span class="text-sm">ចេះប្រើ Vercel</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#18181b] border border-[#27272a] cursor-pointer hover:border-gray-500 transition">
+                                <input type="checkbox" id="know_gemini_chatgpt" class="checkbox-custom">
+                                <span class="text-sm">ប្រើ Gemini/ChatGPT</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#18181b] border border-[#27272a] cursor-pointer hover:border-gray-500 transition">
+                                <input type="checkbox" id="know_claude" class="checkbox-custom">
+                                <span class="text-sm">ប្រើ Claude AI</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-[0_0_15px_rgba(59,130,246,0.4)] hover:shadow-[0_0_25px_rgba(59,130,246,0.6)] mt-4">
+                        ចុះឈ្មោះ (Register)
+                    </button>
+                    <p id="statusMessage" class="text-center text-sm mt-2 hidden"></p>
+                </form>
+            </div>
+
+            <!-- ផ្នែកទី២៖ ផ្ទាំងទិន្នន័យ (Live Dashboard) -->
+            <div class="glass-card p-6 md:p-8 flex flex-col">
+                <h2 class="text-xl font-bold mb-2 text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    ផ្ទាំងទិន្នន័យសិស្ស (Live Dashboard)
+                </h2>
+                <p class="text-sm text-gray-400 mb-6">ទិន្នន័យទាញយកពី Supabase ផ្ទាល់ (Real-time)</p>
+                
+                <div class="flex-grow flex items-center justify-center relative min-h-[300px]">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <p class="text-sm text-gray-500">សិស្សសរុប៖ <span id="totalStudents" class="text-white font-bold text-lg">0</span> នាក់</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- កូដ JavaScript សម្រាប់ភ្ជាប់ Supabase និង Chart.js -->
+    <script>
+        /* ==========================================
+           ជំហានទី១៖ កំណត់រចនាសម្ព័ន្ធ Supabase
+           ========================================== */
+        // ⚠️ សិស្សានុសិស្ស៖ សូមចម្លង URL និង ANON KEY ពី Supabase Dashboard របស់អ្នកមកដាក់ទីនេះ
+        // ចូលទៅកាន់ Project Settings -> API
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL_HERE'; 
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY_HERE';
+
+        // បង្កើតការតភ្ជាប់ទៅកាន់ Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        /* ==========================================
+           ជំហានទី២៖ អថេរសម្រាប់ Chart.js
+           ========================================== */
+        let myChart = null; // រក្សាទុក Chart Instance ដើម្បីអាច Update វាបាន
+
+        /* ==========================================
+           ជំហានទី៣៖ អនុគមន៍ទាញយកទិន្នន័យ (Select Data)
+           ========================================== */
+        async function fetchAndRenderData() {
+            try {
+                // ប្រើប្រាស់ Supabase Select ដើម្បីទាញទិន្នន័យទាំងអស់ពី Table 'registrations'
+                const { data, error } = await supabase
+                    .from('registrations')
+                    .select('*');
+
+                if (error) throw error;
+
+                // បង្ហាញចំនួនសិស្សសរុប
+                document.getElementById('totalStudents').innerText = data.length;
+
+                // រាប់ចំនួនសិស្សដែលមានជំនាញនីមួយៗ (រាប់តែអ្នកដែលបានធីក True)
+                const skillCounts = {
+                    computer: data.filter(row => row.know_computer).length,
+                    ai: data.filter(row => row.know_ai_concept).length,
+                    github: data.filter(row => row.have_github).length,
+                    vercel: data.filter(row => row.know_vercel).length,
+                    gemini: data.filter(row => row.know_gemini_chatgpt).length,
+                    claude: data.filter(row => row.know_claude).length,
+                };
+
+                // គូរតារាង (Render Chart)
+                renderChart(skillCounts);
+
+            } catch (error) {
+                console.error('មានបញ្ហាក្នុងការទាញទិន្នន័យ:', error.message);
+            }
+        }
+
+        /* ==========================================
+           ជំហានទី៤៖ អនុគមន៍បញ្ចូលទិន្នន័យ (Insert Data)
+           ========================================== */
+        document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // ការពារកុំឱ្យ Page Refresh ពេលចុច Submit
+
+            const btn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMessage');
+            
+            // ប្តូរស្ថានភាពប៊ូតុងពេលកំពុងដំណើរការ
+            btn.innerText = 'កំពុងរក្សាទុក...';
+            btn.disabled = true;
+
+            // ប្រមូលទិន្នន័យពី Form
+            const newStudent = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                know_computer: document.getElementById('know_computer').checked,
+                know_ai_concept: document.getElementById('know_ai_concept').checked,
+                have_github: document.getElementById('have_github').checked,
+                know_vercel: document.getElementById('know_vercel').checked,
+                know_gemini_chatgpt: document.getElementById('know_gemini_chatgpt').checked,
+                know_claude: document.getElementById('know_claude').checked
+            };
+
+            try {
+                // ប្រើប្រាស់ Supabase Insert ដើម្បីបញ្ចូលទិន្នន័យទៅក្នុង Table
+                const { error } = await supabase
+                    .from('registrations')
+                    .insert([newStudent]);
+
+                if (error) throw error;
+
+                // បង្ហាញសារជោគជ័យ
+                statusMsg.innerText = 'ចុះឈ្មោះបានជោគជ័យ! 🎉';
+                statusMsg.className = 'text-center text-sm mt-2 text-green-400 block';
+                
+                // លុបទិន្នន័យចាស់ចេញពី Form
+                document.getElementById('registrationForm').reset();
+
+                // ទាញទិន្នន័យថ្មីមកបង្ហាញលើ Dashboard ភ្លាមៗ
+                fetchAndRenderData();
+
+            } catch (error) {
+                // បង្ហាញសារបរាជ័យ
+                statusMsg.innerText = 'មានបញ្ហា៖ ' + error.message;
+                statusMsg.className = 'text-center text-sm mt-2 text-red-400 block';
+            } finally {
+                // ដាក់ប៊ូតុងឱ្យដំណើរការធម្មតាវិញ
+                btn.innerText = 'ចុះឈ្មោះ (Register)';
+                btn.disabled = false;
+                
+                // លាក់សារបន្ទាប់ពី ៣ វិនាទី
+                setTimeout(() => { statusMsg.classList.add('hidden'); }, 3000);
+            }
+        });
+
+        /* ==========================================
+           អនុគមន៍ជំនួយ៖ គូរតារាងដោយប្រើ Chart.js
+           ========================================== */
+        function renderChart(counts) {
+            const ctx = document.getElementById('skillsChart').getContext('2d');
+            
+            // ប្រសិនបើមាន Chart ចាស់ ត្រូវលុបវាចោលសិនមុននឹងគូរថ្មី
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            // កំណត់ពណ៌ Gradient សម្រាប់ Bar Chart
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.8)'); // ពណ៌ខៀវ
+            gradient.addColorStop(1, 'rgba(147, 51, 234, 0.8)'); // ពណ៌ស្វាយ
+
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['កុំព្យូទ័រ', 'AI', 'GitHub', 'Vercel', 'Gemini/GPT', 'Claude'],
+                    datasets: [{
+                        label: 'ចំនួនសិស្សដែលមានជំនាញ',
+                        data: [counts.computer, counts.ai, counts.github, counts.vercel, counts.gemini, counts.claude],
+                        backgroundColor: gradient,
+                        borderRadius: 6,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            titleFont: { family: 'Battambang' },
+                            bodyFont: { family: 'Battambang' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#9ca3af' },
+                            grid: { color: 'rgba(255,255,255,0.05)' }
+                        },
+                        x: {
+                            ticks: { color: '#9ca3af', font: { family: 'Battambang' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ដំណើរការទាញទិន្នន័យភ្លាមៗនៅពេលបើកវេបសាយ (Page Load)
+        fetchAndRenderData();
+
+    </script>
+</body>
+</html>
